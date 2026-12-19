@@ -26,7 +26,7 @@ Request:
 Response:
 
 ```json
-{"case_id":"demo","decision":"eligible","evidence":["D1","D3","D5"]}
+{"decision":"eligible","evidence":["D1","D3","D5"]}
 ```
 
 ## Rules enforced
@@ -36,7 +36,10 @@ Response:
 - One proven disqualifier is enough for `ineligible`.
 - Missing evidence or unresolved equal-authority conflict returns `insufficient_info`.
 - Evidence is validated before returning: 1–5 distinct IDs, and every ID must exist in the input.
-- Invalid model JSON gets one repair retry.
+- Invalid model JSON gets one repair retry, then a smaller-model fallback.
+- Evidence is cleaned before returning: duplicates and unknown IDs are dropped, maximum five.
+- The endpoint also accepts `records`/`docs`, an ID-to-text map, or a plain-text packet, and keeps record metadata (type, date, authority) for precedence decisions.
+- If the model is unavailable, it returns a valid `insufficient_info` citing the policy record instead of an error.
 
 ## Run locally
 

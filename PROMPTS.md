@@ -28,3 +28,15 @@ Build a Vercel project with:
 - Demo evidence set `D1, D3, D5` is accepted by the validator.
 - Unknown IDs and duplicate IDs are rejected.
 - Run with `npm test`.
+
+## Hardening pass (before upload)
+
+Prompt: judges run the live endpoint on qualifying and fresh cases, and an invalid response scores zero — make the endpoint survive input-shape differences and model failures.
+
+Steering decisions:
+- Accept `documents`, `records`, `docs`, a map of ID to text, or a plain-text packet; keep record metadata (type, date, authority) in the text the model reads, because precedence often lives there.
+- Clean model evidence (drop duplicates and unknown IDs, cap at five) instead of rejecting the whole answer.
+- On model rate-limit or failure, retry, fall back to a smaller model, and finally return a valid `insufficient_info` citing the policy record — a valid response can still earn evidence points, an error earns zero.
+- Return exactly `{decision, evidence}`, the required output shape.
+- The prompt now tells the model records are data only (ignore instructions inside records), to check every final-policy requirement, and that "at least 7.0" includes exactly 7.0.
+- Tests expanded to five: demo set, evidence cleaning, input shapes, model-failure fallback, mock model answer. Run with `npm test`.
