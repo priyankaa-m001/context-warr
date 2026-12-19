@@ -43,7 +43,7 @@ Response:
 
 ## Run locally
 
-Set `GROQ_API_KEY` in the deployment environment. Optional: `GROQ_MODEL` (default `llama-3.3-70b-versatile`).
+Set `GROQ_API_KEY` in the deployment environment. Optional: `GROQ_MODEL` (default `openai/gpt-oss-120b`).
 
 ```bash
 npm test
