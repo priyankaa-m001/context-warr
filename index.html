@@ -9,6 +9,9 @@ body{font-family:system-ui,sans-serif;margin:0;background:#10131a;color:#f4f6fb}
 main{max-width:880px;margin:auto;padding:32px 20px}
 .card{background:#1a1f2b;border:1px solid #30384a;border-radius:16px;padding:20px;margin:16px 0}
 button{background:#7c5cff;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea{width:100%;box-sizing:border-box;background:#0b0e14;color:#f4f6fb;border:1px solid #30384a;border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:150px;resize:vertical}
 pre{white-space:pre-wrap;background:#0b0e14;padding:16px;border-radius:12px;overflow:auto}
 .muted{color:#aeb8cc}
 </style>
@@ -27,6 +30,18 @@ pre{white-space:pre-wrap;background:#0b0e14;padding:16px;border-radius:12px;over
 <pre id="out">Expected: eligible with D1, D3 and D5.</pre>
 </section>
 <section class="card">
+<h2>Try your own case</h2>
+<p class="muted">Type a question. Write one document per line, starting with its ID and a colon.</p>
+<label for="question">Question</label>
+<input id="question" value="Does Priya qualify for the TechCorp internship?">
+<label for="documents">Documents</label>
+<textarea id="documents">D1: Final policy: TechCorp requires a CGPA of at least 7.5 and no active backlogs.
+D2: Official student record: Priya has a 7.8 CGPA.
+D3: Official student record: Priya has zero active backlogs.</textarea>
+<p><button id="run-custom">Check my case</button></p>
+<pre id="custom-out">Your decision and evidence will appear here.</pre>
+</section>
+<section class="card">
 <h2>API</h2>
 <p>Send <code>POST /api/context-war</code> with a case ID, question and documents. The response contains the decision and one to five evidence IDs.</p>
 </section>
@@ -37,6 +52,22 @@ const payload={case_id:"demo",question:"Does Asha qualify for the Nexa drive?",d
 {id:"D2",text:"Draft policy: Nexa requires a CGPA of at least 7.5."},
 {id:"D3",text:"Official student record: Asha has a 7.2 CGPA."},
 {id:"D5",text:"Official student record: Asha has no active backlogs."}]};
+async function askAgent(body){
+ const r=await fetch("/api/context-war",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ return r.json();
+}
+document.querySelector("#run-custom").addEventListener("click",async()=>{
+ const out=document.querySelector("#custom-out");
+ const question=document.querySelector("#question").value.trim();
+ const documents=document.querySelector("#documents").value.split(/\n+/).map(line=>{
+  const match=line.match(/^\s*([^:]+):\s*(.+)$/);
+  return match?{id:match[1].trim(),text:match[2].trim()}:null;
+ }).filter(Boolean);
+ if(!question||!documents.length){out.textContent="Add a question and at least one document like D1: Final policy...";return;}
+ out.textContent="Checking...";
+ try{out.textContent=JSON.stringify(await askAgent({case_id:"custom",question,documents}),null,2);}
+ catch(e){out.textContent=e.message;}
+});
 document.querySelector("#run").addEventListener("click",async()=>{
  const out=document.querySelector("#out"); out.textContent="Running...";
  try{
