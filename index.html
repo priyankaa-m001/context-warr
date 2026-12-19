@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context War — Which five records prove it?</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#10131a;color:#f4f6fb}
+main{max-width:880px;margin:auto;padding:32px 20px}
+.card{background:#1a1f2b;border:1px solid #30384a;border-radius:16px;padding:20px;margin:16px 0}
+button{background:#7c5cff;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+pre{white-space:pre-wrap;background:#0b0e14;padding:16px;border-radius:12px;overflow:auto}
+.muted{color:#aeb8cc}
+</style>
+</head>
+<body>
+<main>
+<h1>Context War</h1>
+<p class="muted">Which five records, or fewer, prove whether a student qualifies?</p>
+<section class="card">
+<h2>Demo case</h2>
+<p><strong>D1</strong> Final policy: Nexa requires CGPA at least 7.0 and zero active backlogs.</p>
+<p><strong>D2</strong> Draft policy: CGPA at least 7.5.</p>
+<p><strong>D3</strong> Official record: Asha has CGPA 7.2.</p>
+<p><strong>D5</strong> Official record: Asha has no active backlogs.</p>
+<button id="run">Run demo</button>
+<pre id="out">Expected: eligible with D1, D3 and D5.</pre>
+</section>
+<section class="card">
+<h2>API</h2>
+<p>Send <code>POST /api/context-war</code> with a case ID, question and documents. The response contains the decision and one to five evidence IDs.</p>
+</section>
+</main>
+<script>
+const payload={case_id:"demo",question:"Does Asha qualify for the Nexa drive?",documents:[
+{id:"D1",text:"Final policy: Nexa requires a CGPA of at least 7.0 and zero active backlogs."},
+{id:"D2",text:"Draft policy: Nexa requires a CGPA of at least 7.5."},
+{id:"D3",text:"Official student record: Asha has a 7.2 CGPA."},
+{id:"D5",text:"Official student record: Asha has no active backlogs."}]};
+document.querySelector("#run").addEventListener("click",async()=>{
+ const out=document.querySelector("#out"); out.textContent="Running...";
+ try{
+  const r=await fetch("/api/context-war",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  out.textContent=JSON.stringify(await r.json(),null,2);
+ }catch(e){out.textContent=e.message;}
+});
+</script>
+</body>
+</html>
